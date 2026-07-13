@@ -1,0 +1,14 @@
+{
+  "name": "Bot MT5 — Control de Entradas",
+  "short_name": "Bot MT5",
+  "description": "Control de entradas y posiciones del bot XAU/USD",
+  "start_url": "/diario.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a12",
+  "theme_color": "#7c4dff",
+  "icons": [
+    { "src": "icon-bot.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-bot.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

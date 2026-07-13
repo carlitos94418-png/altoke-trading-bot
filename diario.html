@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bot MT5 — Control de Entradas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bot MT5">
+<style>
+:root{
+  --bg:#0a0a12;--bg2:#10101c;--bg3:#16162a;--bg4:#1e1e35;
+  --border:#252540;--border2:#2e2e50;
+  --text:#e8eaf6;--muted:#6b6b9e;--dim:#3d3d6b;
+  --green:#00e676;--green2:#00c853;--greenbg:rgba(0,230,118,.08);
+  --red:#ff3d57;--red2:#e53935;--redbg:rgba(255,61,87,.08);
+  --blue:#5c6bc0;--blue2:#7986cb;--bluebg:rgba(92,107,192,.1);
+  --gold:#ffd740;--goldbg:rgba(255,215,64,.08);
+  --purple:#7c4dff;--purplebg:rgba(124,77,255,.1);
+  --radius:14px;--radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;max-width:480px;margin:0 auto;overflow-x:hidden}
+button{cursor:pointer;border:none;outline:none}
+input,select{outline:none;font-family:inherit}
+
+/* ── HEADER ── */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.header-logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:38px;height:38px;background:var(--purplebg);border:1px solid var(--purple);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-title{font-size:16px;font-weight:700;color:var(--text)}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.conn-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:7px 10px}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.conn-dot.off{background:var(--red);box-shadow:0 0 6px var(--red)}
+.conn-info{text-align:right}
+.conn-label{font-size:10px;color:var(--green);font-weight:600}
+.conn-label.off{color:var(--red)}
+.conn-account{font-size:10px;color:var(--muted)}
+
+/* ── CONTENT ── */
+.content{padding:16px;padding-bottom:80px}
+.panel{display:none}.panel.active{display:block}
+
+/* ── STAT CARDS ── */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.green::before{background:linear-gradient(90deg,var(--green2),transparent)}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--blue2),transparent)}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.stat-card.red::before{background:linear-gradient(90deg,var(--red),transparent)}
+.card-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.card-val{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.card-val.green{color:var(--green)}
+.card-val.red{color:var(--red)}
+.card-val.gold{color:var(--gold)}
+.card-val.blue{color:var(--blue2)}
+.card-change{font-size:11px;margin-top:3px;font-weight:600}
+.card-change.pos{color:var(--green)}
+.card-change.neg{color:var(--red)}
+
+/* ── BOT STATUS ── */
+.bot-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.bot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bot-left{display:flex;align-items:center;gap:10px}
+.bot-icon{font-size:24px}
+.bot-name{font-size:14px;font-weight:700}
+.bot-status{font-size:12px;font-weight:700;color:var(--green)}
+.bot-status.pause{color:var(--gold)}
+.bot-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.toggle{width:48px;height:26px;background:var(--bg4);border-radius:13px;border:1px solid var(--border2);position:relative;transition:.2s;cursor:pointer}
+.toggle.on{background:var(--green2);border-color:var(--green2)}
+.toggle::after{content:'';width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle.on::after{left:24px}
+.bot-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bot-stat{text-align:center;background:var(--bg3);border-radius:var(--radius-sm);padding:10px 6px}
+.bot-stat-val{font-size:18px;font-weight:700}
+.bot-stat-val.green{color:var(--green)}
+.bot-stat-val.red{color:var(--red)}
+.bot-stat-val.blue{color:var(--blue2)}
+.bot-stat-val.gold{color:var(--gold)}
+.bot-stat-lbl{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+
+/* ── FORM ── */
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px}
+.form-title{font-size:15px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.field-row.full{grid-template-columns:1fr}
+.field-row.three{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.field select,.field input[type=text],.field input[type=number]{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px 12px;border-radius:var(--radius-sm);font-size:14px;width:100%;transition:.15s}
+.field select:focus,.field input:focus{border-color:var(--purple)}
+
+/* Direction toggle */
+.dir-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dir-btn{padding:11px;border-radius:var(--radius-sm);font-size:13px;font-weight:700;border:2px solid transparent;background:var(--bg3);color:var(--muted);transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.dir-btn.buy.active{background:var(--greenbg);border-color:var(--green);color:var(--green)}
+.dir-btn.sell.active{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.dir-btn:hover{opacity:.85}
+
+/* Stepper */
+.stepper{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);overflow:hidden}
+.stepper-btn{width:36px;height:40px;background:var(--bg4);color:var(--text);font-size:18px;font-weight:700;border:none;flex-shrink:0;transition:.1s}
+.stepper-btn:hover{background:var(--purple);color:#fff}
+.stepper input{flex:1;background:transparent;border:none;color:var(--text);text-align:center;font-size:14px;font-weight:700;padding:0;width:0;min-width:0}
+
+/* Execute button */
+.btn-execute{width:100%;padding:15px;background:linear-gradient(135deg,var(--purple),#5c6bc0);color:#fff;border-radius:var(--radius);font-size:15px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;margin-top:16px;box-shadow:0 4px 20px rgba(124,77,255,.3)}
+.btn-execute:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(124,77,255,.4)}
+.btn-execute:active{transform:translateY(0)}
+.btn-execute.loading{opacity:.7;pointer-events:none}
+
+/* ── QUICK ACTIONS ── */
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.qa-btn{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:.15s}
+.qa-btn:hover{border-color:var(--border2);background:var(--bg3)}
+.qa-icon{font-size:20px}
+.qa-name{font-size:11px;font-weight:700;color:var(--text)}
+.qa-desc{font-size:10px;color:var(--muted);text-align:center}
+.qa-btn.pause-btn .qa-icon,.qa-btn.pause-btn .qa-name{color:var(--gold)}
+.qa-btn.close-btn .qa-icon,.qa-btn.close-btn .qa-name{color:var(--red)}
+.qa-btn.liq-btn .qa-icon,.qa-btn.liq-btn .qa-name{color:var(--blue2)}
+
+/* ── POSICIONES ── */
+.pos-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:8px}
+.pos-header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.pos-symbol{font-size:14px;font-weight:700}
+.pos-ticket{font-size:11px;color:var(--muted);margin-top:1px}
+.pos-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.pos-badge.buy{background:var(--greenbg);color:var(--green)}
+.pos-badge.sell{background:var(--redbg);color:var(--red)}
+.pos-body{padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pos-item{text-align:center}
+.pos-item-lbl{font-size:10px;color:var(--muted);margin-bottom:2px}
+.pos-item-val{font-size:13px;font-weight:600}
+.pos-footer{padding:10px 14px;display:flex;gap:8px;border-top:1px solid var(--border)}
+.pos-profit{font-size:20px;font-weight:700;flex:1}
+.pos-profit.pos{color:var(--green)}
+.pos-profit.neg{color:var(--red)}
+.btn-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:16px;transition:.15s;border:1px solid var(--border)}
+.btn-icon.edit{background:var(--bluebg);color:var(--blue2);border-color:var(--blue)}
+.btn-icon.close{background:var(--redbg);color:var(--red);border-color:var(--red2)}
+.btn-icon:hover{transform:scale(1.05)}
+.no-data{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ── HISTORIAL ── */
+.hist-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.hist-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.hist-icon.buy{background:var(--greenbg);color:var(--green)}
+.hist-icon.sell{background:var(--redbg);color:var(--red)}
+.hist-info{flex:1;min-width:0}
+.hist-symbol{font-size:13px;font-weight:700}
+.hist-detail{font-size:11px;color:var(--muted);margin-top:2px}
+.hist-profit{text-align:right}
+.hist-val{font-size:15px;font-weight:700}
+.hist-val.pos{color:var(--green)}
+.hist-val.neg{color:var(--red)}
+.hist-val.neu{color:var(--muted)}
+.hist-time{font-size:10px;color:var(--dim);margin-top:2px}
+
+/* ── AJUSTES ── */
+.setting-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px}
+.setting-title{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-lbl{font-size:13px;font-weight:600}
+.setting-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.setting-val{font-size:14px;font-weight:700;color:var(--gold)}
+.setting-input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:6px 10px;border-radius:var(--radius-sm);font-size:14px;font-weight:700;width:80px;text-align:center}
+.btn-save{background:var(--purple);color:#fff;padding:12px;border-radius:var(--radius);font-size:14px;font-weight:700;width:100%;margin-top:12px;transition:.15s}
+.btn-save:hover{opacity:.85}
+.version-info{font-size:11px;color:var(--dim);text-align:center;padding:8px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 18px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:200;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:var(--green);color:var(--green)}
+.toast.err{border-color:var(--red);color:var(--red)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:100;height:62px}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:10px;font-weight:600;transition:.15s;position:relative;cursor:pointer;background:none;border:none}
+.nav-item.active{color:var(--purple)}
+.nav-item.active::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--purple);border-radius:0 0 3px 3px}
+.nav-icon{font-size:20px}
+.nav-item:hover{color:var(--text)}
+
+/* ── SYNC STATUS ── */
+.sync-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:5px 18px;display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.sync-ok{color:var(--green)}
+.sync-err{color:var(--red)}
+.sync-time{color:var(--dim)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.pulsing{animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <div class="logo-icon">🤖</div>
+    <div>
+      <div class="logo-title">Bot MT5</div>
+      <div class="logo-sub">Control de Entradas</div>
+    </div>
+  </div>
+  <div class="conn-badge">
+    <div class="conn-dot off" id="conn-dot"></div>
+    <div class="conn-info">
+      <div class="conn-label off" id="conn-label">Desconectado</div>
+      <div class="conn-account" id="conn-account">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- SYNC BAR -->
+<div class="sync-bar">
+  <span id="sync-txt" class="sync-err">Sin servidor — abre ABRIR DIARIO.bat</span>
+  <span class="sync-time" id="sync-time">—</span>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ── DASHBOARD ── -->
+  <div id="tab-dashboard" class="panel active">
+    <div class="cards-grid" id="cards-grid">
+      <div class="stat-card green"><div class="card-label">Balance</div><div class="card-val green" id="c-balance">$—</div><div class="card-change pos" id="c-balance-ch">—</div></div>
+      <div class="stat-card blue"><div class="card-label">Equidad</div><div class="card-val blue" id="c-equity">$—</div><div class="card-change" id="c-equity-ch">—</div></div>
+      <div class="stat-card gold"><div class="card-label">Beneficio Hoy</div><div class="card-val gold" id="c-profit">$—</div><div class="card-change" id="c-profit-ch">—</div></div>
+      <div class="stat-card red"><div class="card-label">Drawdown</div><div class="card-val" id="c-dd">—%</div><div style="font-size:11px;color:var(--muted);margin-top:3px" id="c-dd-lbl">—</div></div>
+    </div>
+
+    <div class="bot-card">
+      <div class="bot-header">
+        <div class="bot-left">
+          <div class="bot-icon">🤖</div>
+          <div>
+            <div class="bot-name">Estado del Bot</div>
+            <div class="bot-status" id="bot-status-lbl">ACTIVO</div>
+            <div class="bot-desc" id="bot-status-desc">El bot está ejecutando entradas</div>
+          </div>
+        </div>
+        <div class="toggle on" id="bot-toggle" onclick="toggleBot()"></div>
+      </div>
+      <div class="bot-stats">
+        <div class="bot-stat"><div class="bot-stat-val blue" id="bs-hoy">0</div><div class="bot-stat-lbl">Entradas Hoy</div></div>
+        <div class="bot-stat"><div class="bot-stat-val green" id="bs-win">0</div><div class="bot-stat-lbl">Ganadoras</div></div>
+        <div class="bot-stat"><div class="bot-stat-val red" id="bs-loss">0</div><div class="bot-stat-lbl">Perdedoras</div></div>
+        <div class="bot-stat"><div class="bot-stat-val gold" id="bs-wr">0%</div><div class="bot-stat-lbl">Win Rate</div></div>
+      </div>
+    </div>
+
+    <div class="sec-title">⚡ Acciones Rápidas</div>
+    <div class="quick-actions">
+      <button class="qa-btn pause-btn" onclick="toggleBot()">
+        <span class="qa-icon" id="qa-pause-icon">⏸</span>
+        <span class="qa-name" id="qa-pause-name">Pausar</span>
+        <span class="qa-desc">No abrirá nuevas entradas</span>
+      </button>
+      <button class="qa-btn close-btn" onclick="cerrarTodas()">
+        <span class="qa-icon">✕</span>
+        <span class="qa-name">Cerrar Todas</span>
+        <span class="qa-desc">Cierra todas las posiciones</span>
+      </button>
+      <button class="qa-btn liq-btn" onclick="irTab('posiciones')">
+        <span class="qa-icon">📋</span>
+        <span class="qa-name">Posiciones</span>
+        <span class="qa-desc">Ver posiciones abiertas</span>
+      </button>
+    </div>
+
+    <div class="sec-title">📊 Posiciones Abiertas <span id="pos-count-badge" style="color:var(--purple)"></span></div>
+    <div id="dash-posiciones"><div class="no-data">Sin posiciones abiertas</div></div>
+  </div>
+
+  <!-- ── ENTRADAS ── -->
+  <div id="tab-entradas" class="panel">
+    <div class="form-card">
+      <div class="form-title">🎯 Nueva Entrada Manual</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Símbolo</label>
+          <select id="f-symbol">
+            <option value="GOLD">🥇 GOLD (XAU/USD)</option>
+            <option value="EURUSD">🇪🇺 EURUSD</option>
+            <option value="GBPUSD">🇬🇧 GBPUSD</option>
+            <option value="USDJPY">🇯🇵 USDJPY</option>
+            <option value="BTCUSD">₿ BTCUSD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tipo de Entrada</label>
+          <select id="f-tipo">
+            <option value="mercado">Mercado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row full" style="margin-bottom:12px">
+        <div class="field">
+          <label>Dirección</label>
+          <div class="dir-toggle">
+            <button class="dir-btn buy active" id="btn-buy" onclick="setDir('compra')">↗ COMPRA</button>
+            <button class="dir-btn sell" id="btn-sell" onclick="setDir('venta')">↘ VENTA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Lote</label>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="stepLote(-1)">−</button>
+            <input type="number" id="f-lote" value="0.01" step="0.01" min="0.01">
+            <button class="stepper-btn" onclick="stepLote(1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Comentario</label>
+          <input type="text" id="f-comment" value="Entrada manual" placeholder="Comentario">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>SL (Opcional)</label>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="stepSL(-1)">−</button>
+            <input type="number" id="f-sl" value="0" step="1">
+            <button class="stepper-btn" onclick="stepSL(1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>TP (Opcional)</label>
+          <div class="stepper">
+            <button class="stepper-btn" onclick="stepTP(-1)">−</button>
+            <input type="number" id="f-tp" value="0" step="1">
+            <button class="stepper-btn" onclick="stepTP(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-execute" id="btn-execute" onclick="ejecutar()">
+        <span>✈</span> EJECUTAR ENTRADA
+      </button>
+    </div>
+  </div>
+
+  <!-- ── POSICIONES ── -->
+  <div id="tab-posiciones" class="panel">
+    <div class="sec-title">💼 Posiciones Abiertas</div>
+    <div id="posiciones-list"><div class="no-data pulsing">Cargando...</div></div>
+  </div>
+
+  <!-- ── HISTORIAL ── -->
+  <div id="tab-historial" class="panel">
+    <div class="sec-title">🕐 Historial de Trades</div>
+    <div id="historial-list"><div class="no-data pulsing">Cargando...</div></div>
+  </div>
+
+  <!-- ── AJUSTES ── -->
+  <div id="tab-ajustes" class="panel">
+    <div class="setting-card">
+      <div class="setting-title">🌐 Conexión al Servidor</div>
+      <div class="setting-row" style="margin-bottom:10px">
+        <div style="flex:1"><div class="setting-lbl">URL del túnel (para celular)</div><div class="setting-sub" id="api-url-label" style="font-size:11px;word-break:break-all">—</div></div>
+      </div>
+      <button onclick="cambiarTunel()" style="background:var(--purple);color:#fff;padding:10px;border-radius:8px;font-size:13px;font-weight:700;width:100%">Pegar nueva URL del túnel</button>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">⚙️ Configuración del Bot</div>
+      <div class="setting-row">
+        <div><div class="setting-lbl">Score Mínimo</div><div class="setting-sub">Umbral para emitir señal</div></div>
+        <input class="setting-input" id="set-score" type="number" value="80" min="50" max="100">
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-lbl">Riesgo por Trade</div><div class="setting-sub">USD por operación</div></div>
+        <input class="setting-input" id="set-riesgo" type="number" value="100" min="10">
+      </div>
+      <button class="btn-save" onclick="guardarAjustes()">💾 Guardar Score y Riesgo</button>
+      <div class="setting-row">
+        <div><div class="setting-lbl">Ejecución Automática</div><div class="setting-sub">Abre órdenes solo en MT5</div></div>
+        <div class="toggle on" id="set-auto" onclick="toggleAuto()"></div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-lbl">Shorts Habilitados</div><div class="setting-sub">Opera ventas también</div></div>
+        <div class="toggle on" id="set-shorts" onclick="toggleShorts()"></div>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">📊 Resumen Total</div>
+      <div id="resumen-total"><div class="no-data">Sin datos</div></div>
+    </div>
+
+    <div class="version-info" id="version-info">Bot MT5 · XAU/USD · v3.0</div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-dashboard" onclick="irTab('dashboard')">
+    <span class="nav-icon">🏠</span><span>Inicio</span>
+  </button>
+  <button class="nav-item" id="nav-entradas" onclick="irTab('entradas')">
+    <span class="nav-icon">⚡</span><span>Entradas</span>
+  </button>
+  <button class="nav-item" id="nav-posiciones" onclick="irTab('posiciones')">
+    <span class="nav-icon">💼</span><span>Posiciones</span>
+  </button>
+  <button class="nav-item" id="nav-historial" onclick="irTab('historial')">
+    <span class="nav-icon">🕐</span><span>Historial</span>
+  </button>
+  <button class="nav-item" id="nav-ajustes" onclick="irTab('ajustes')">
+    <span class="nav-icon">⚙️</span><span>Ajustes</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL INPUT -->
+<div id="modal-input" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#0f0f1e;border:1px solid #2a2a4a;border-radius:20px;padding:28px 24px;max-width:320px;width:100%;text-align:center">
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px" id="modal-input-title">Ingresa un valor</div>
+    <input id="modal-input-field" type="text" style="width:100%;background:#161628;border:1px solid #3a3a5a;color:#e8eaf6;padding:12px;border-radius:10px;font-size:14px;margin-bottom:18px" placeholder="">
+    <div style="display:flex;gap:10px">
+      <button onclick="_modalInputRespuesta(false)" style="flex:1;padding:13px;background:#161628;border:1px solid #2a2a4a;color:#e8eaf6;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button onclick="_modalInputRespuesta(true)" style="flex:1;padding:13px;background:#7c4dff;border:none;color:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR -->
+<div id="modal-confirm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#0f0f1e;border:1px solid #2a2a4a;border-radius:20px;padding:28px 24px;max-width:320px;width:100%;text-align:center">
+    <div style="font-size:32px;margin-bottom:12px" id="modal-icon">⚠️</div>
+    <div style="font-size:17px;font-weight:800;margin-bottom:8px" id="modal-title">¿Confirmar?</div>
+    <div style="font-size:14px;color:#5c5c8a;margin-bottom:24px" id="modal-msg"></div>
+    <div style="display:flex;gap:10px">
+      <button onclick="_modalRespuesta(false)" style="flex:1;padding:13px;background:#161628;border:1px solid #2a2a4a;color:#e8eaf6;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer">Cancelar</button>
+      <button id="modal-ok-btn" onclick="_modalRespuesta(true)" style="flex:1;padding:13px;background:#ef5350;border:none;color:#fff;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  BOT MT5 — DIARIO MODERNO
+// ============================================================
+
+// ── API TUNNEL (HTTPS → servidor local via cloudflared) ───────
+// URL actualizada automáticamente por ABRIR DIARIO.bat en cada reinicio
+var TUNNEL_URL = "https://register-cooler-hwy-now.trycloudflare.com";
+
+// URL del servidor
+function _getAPI() {
+  const h = window.location.hostname;
+  const proto = window.location.protocol;
+  if (h === "localhost" || h === "127.0.0.1") return "http://localhost:8082";
+  if (proto === "http:") return window.location.origin;
+  // HTTPS (Cloudflare) → usa túnel
+  return TUNNEL_URL || null;
+}
+function getAPI() {
+  const url = _getAPI();
+  if (!url) return "http://localhost:8082"; // fallback
+  return url;
+}
+const API = getAPI();
+let estado = {};
+let posiciones = [];
+let tabActual = "dashboard";
+let botActivo = true;
+let dir = "compra";
+
+// ── TABS ────────────────────────────────────────────────────
+function irTab(t) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + t).classList.add("active");
+  document.getElementById("nav-" + t).classList.add("active");
+  tabActual = t;
+  if (t === "posiciones") cargarPosiciones();
+  if (t === "historial")  cargarHistorial();
+  if (t === "ajustes")    cargarAjustes();
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function toast(msg, tipo="ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "toast show " + tipo;
+  setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+// ── API FETCH ─────────────────────────────────────────────────
+async function api(path, method="GET", body=null) {
+  try {
+    const opts = { method, headers: {"Content-Type":"application/json"} };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(API + path, opts);
+    return await r.json();
+  } catch { return null; }
+}
+
+// ── ESTADO / DASHBOARD ───────────────────────────────────────
+async function cargarEstado() {
+  const sync = document.getElementById("sync-txt");
+  const syncTime = document.getElementById("sync-time");
+  // En HTTPS sin túnel configurado, mostrar aviso
+  if (window.location.protocol === "https:" && !TUNNEL_URL) {
+    sync.textContent = "⚠️ Sin túnel — ve a Ajustes y pega la URL del túnel";
+    sync.className = "sync-err";
+    syncTime.textContent = new Date().toLocaleTimeString("es");
+    return;
+  }
+  const d = await api("/api/estado");
+  if (!d) {
+    sync.textContent = "Sin servidor — abre ABRIR DIARIO.bat";
+    sync.className = "sync-err";
+    syncTime.textContent = new Date().toLocaleTimeString("es");
+    return;
+  }
+  estado = d;
+  sync.textContent = d.conectado ? "🤖 Conectado a MT5 · Sync ✓" : "⚠️ MT5 desconectado";
+  sync.className = d.conectado ? "sync-ok" : "sync-err";
+  syncTime.textContent = new Date().toLocaleTimeString("es");
+
+  // Conn badge
+  const dot   = document.getElementById("conn-dot");
+  const lbl   = document.getElementById("conn-label");
+  const acc   = document.getElementById("conn-account");
+  dot.className   = "conn-dot" + (d.conectado ? "" : " off");
+  lbl.textContent = d.conectado ? "Conectado a MT5" : "Desconectado";
+  lbl.className   = "conn-label" + (d.conectado ? "" : " off");
+  acc.textContent = d.conectado ? `Cuenta: ${d.cuenta} · ${d.broker}` : "—";
+
+  // Balance cards
+  const bal  = d.balance;
+  const eq   = d.equity;
+  const prof = d.profit;
+  const dd   = d.drawdown_pct;
+  document.getElementById("c-balance").textContent  = "$" + bal.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById("c-equity").textContent   = "$" + eq.toLocaleString("en-US", {minimumFractionDigits:2,maximumFractionDigits:2});
+  const profEl = document.getElementById("c-profit");
+  profEl.textContent = (prof >= 0 ? "+" : "") + "$" + Math.abs(prof).toFixed(2);
+  profEl.className   = "card-val " + (prof >= 0 ? "gold" : "red");
+  const ddEl = document.getElementById("c-dd");
+  ddEl.textContent  = dd.toFixed(2) + "%";
+  ddEl.className    = "card-val " + (dd >= 0 ? "green" : "red");
+  document.getElementById("c-dd-lbl").textContent = dd >= -1 ? "Normal" : dd >= -5 ? "Moderado" : "Alto";
+
+  // Bot stats
+  botActivo = d.bot_activo;
+  actualizarToggle();
+  document.getElementById("bs-hoy").textContent  = d.entradas_hoy;
+  document.getElementById("bs-win").textContent  = d.ganadoras_hoy;
+  document.getElementById("bs-loss").textContent = d.perdedoras_hoy;
+  document.getElementById("bs-wr").textContent   = d.winrate_hoy + "%";
+
+  // Settings values
+  document.getElementById("set-score").value  = d.score_minimo;
+  document.getElementById("set-riesgo").value = d.riesgo_usd;
+  const autoEl = document.getElementById("set-auto");
+  autoEl.className = "toggle" + (d.auto_ejecutar ? " on" : "");
+}
+
+function actualizarToggle() {
+  const tog  = document.getElementById("bot-toggle");
+  const lbl  = document.getElementById("bot-status-lbl");
+  const desc = document.getElementById("bot-status-desc");
+  const pi   = document.getElementById("qa-pause-icon");
+  const pn   = document.getElementById("qa-pause-name");
+  tog.className   = "toggle" + (botActivo ? " on" : "");
+  lbl.textContent = botActivo ? "ACTIVO" : "PAUSADO";
+  lbl.className   = "bot-status" + (botActivo ? "" : " pause");
+  desc.textContent = botActivo ? "El bot está ejecutando entradas" : "El bot está pausado";
+  pi.textContent  = botActivo ? "⏸" : "▶";
+  pn.textContent  = botActivo ? "Pausar" : "Reanudar";
+}
+
+// ── POSICIONES ────────────────────────────────────────────────
+async function cargarPosiciones() {
+  posiciones = await api("/api/posiciones") || [];
+  renderPosiciones(document.getElementById("posiciones-list"));
+  renderPosicionesDash();
+  document.getElementById("pos-count-badge").textContent = posiciones.length ? `(${posiciones.length})` : "";
+}
+
+function renderPosiciones(container) {
+  if (!posiciones.length) {
+    container.innerHTML = '<div class="no-data">Sin posiciones abiertas 😴</div>';
+    return;
+  }
+  container.innerHTML = posiciones.map(p => {
+    const buy  = p.tipo === "COMPRA";
+    const pos  = p.profit >= 0;
+    return `<div class="pos-card">
+      <div class="pos-header">
+        <div>
+          <div class="pos-symbol">${p.symbol}</div>
+          <div class="pos-ticket">#${p.ticket}</div>
+        </div>
+        <span class="pos-badge ${buy ? "buy" : "sell"}">${buy ? "↗" : "↘"} ${p.tipo}</span>
+      </div>
+      <div class="pos-body">
+        <div class="pos-item"><div class="pos-item-lbl">Lote</div><div class="pos-item-val">${p.volume}</div></div>
+        <div class="pos-item"><div class="pos-item-lbl">Precio Entrada</div><div class="pos-item-val">${p.price_open}</div></div>
+        <div class="pos-item"><div class="pos-item-lbl">Precio Actual</div><div class="pos-item-val">${p.price_current}</div></div>
+      </div>
+      <div class="pos-footer">
+        <div class="pos-profit ${pos ? "pos" : "neg"}">${pos ? "+" : ""}$${p.profit.toFixed(2)}</div>
+        <button class="btn-icon close" onclick="cerrarPosicion(${p.ticket})" title="Cerrar">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderPosicionesDash() {
+  const c = document.getElementById("dash-posiciones");
+  if (!posiciones.length) {
+    c.innerHTML = '<div class="no-data">Sin posiciones abiertas</div>';
+    return;
+  }
+  c.innerHTML = posiciones.slice(0, 3).map(p => {
+    const buy = p.tipo === "COMPRA";
+    const pos = p.profit >= 0;
+    return `<div class="pos-card">
+      <div class="pos-header">
+        <div><div class="pos-symbol">${p.symbol}</div><div class="pos-ticket">#${p.ticket}</div></div>
+        <span class="pos-badge ${buy?"buy":"sell"}">${buy?"↗":"↘"} ${p.tipo}</span>
+      </div>
+      <div class="pos-footer">
+        <div class="pos-profit ${pos?"pos":"neg"}">${pos?"+":""}$${p.profit.toFixed(2)}</div>
+        <button class="btn-icon close" onclick="cerrarPosicion(${p.ticket})">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ── MODAL INPUT (reemplaza prompt() bloqueado en PWA) ────────
+let _modalInputResolve = null;
+function _mostrarModalInput(titulo, placeholder, valorActual) {
+  document.getElementById("modal-input-title").textContent = titulo;
+  const inp = document.getElementById("modal-input-field");
+  inp.placeholder = placeholder || "";
+  inp.value = valorActual || "";
+  const m = document.getElementById("modal-input");
+  m.style.display = "flex";
+  setTimeout(() => inp.focus(), 50);
+  return new Promise(res => { _modalInputResolve = res; });
+}
+function _modalInputRespuesta(ok) {
+  const val = ok ? document.getElementById("modal-input-field").value : null;
+  document.getElementById("modal-input").style.display = "none";
+  if (_modalInputResolve) { _modalInputResolve(val); _modalInputResolve = null; }
+}
+
+// ── MODAL CONFIRMAR (reemplaza confirm() bloqueado en PWA) ────
+let _modalResolve = null;
+function _mostrarModal(titulo, msg, icon="⚠️", btnTxt="Cerrar", btnColor="#ef5350") {
+  document.getElementById("modal-title").textContent = titulo;
+  document.getElementById("modal-msg").textContent   = msg;
+  document.getElementById("modal-icon").textContent  = icon;
+  document.getElementById("modal-ok-btn").textContent = btnTxt;
+  document.getElementById("modal-ok-btn").style.background = btnColor;
+  const m = document.getElementById("modal-confirm");
+  m.style.display = "flex";
+  return new Promise(res => { _modalResolve = res; });
+}
+function _modalRespuesta(ok) {
+  document.getElementById("modal-confirm").style.display = "none";
+  if (_modalResolve) { _modalResolve(ok); _modalResolve = null; }
+}
+
+async function cerrarPosicion(ticket) {
+  const ok = await _mostrarModal("¿Cerrar posición?", `Ticket #${ticket}`, "⚠️", "Sí, cerrar", "#ef5350");
+  if (!ok) return;
+  const r = await api("/api/cerrar/" + ticket, "POST");
+  if (r && r.ok) { toast("✅ Posición cerrada", "ok"); cargarPosiciones(); }
+  else toast("❌ Error: " + (r ? r.error : "sin conexión"), "err");
+}
+
+async function cerrarTodas() {
+  if (!posiciones.length) { toast("Sin posiciones abiertas", "ok"); return; }
+  const ok = await _mostrarModal("¿Cerrar TODAS?", `Se cerrarán ${posiciones.length} posición(es) abiertas`, "🚨", "Sí, cerrar todas", "#ef5350");
+  if (!ok) return;
+  const r = await api("/api/cerrar_todas", "POST");
+  if (r && r.ok) { toast("✅ Todas cerradas", "ok"); cargarPosiciones(); }
+  else toast("❌ Error cerrando posiciones", "err");
+}
+
+// ── HISTORIAL ─────────────────────────────────────────────────
+async function cargarHistorial() {
+  const h = await api("/api/historial") || [];
+  const c = document.getElementById("historial-list");
+  if (!h.length) {
+    c.innerHTML = '<div class="no-data">Sin historial aún</div>';
+    return;
+  }
+  c.innerHTML = h.map(d => {
+    const buy = d.tipo === "COMPRA";
+    const pos = d.profit > 0;
+    const neu = d.profit === 0;
+    return `<div class="hist-item">
+      <div class="hist-icon ${buy?"buy":"sell"}">${buy?"↗":"↘"}</div>
+      <div class="hist-info">
+        <div class="hist-symbol">${d.symbol} <span style="font-size:11px;color:var(--muted)">${d.volume}L</span></div>
+        <div class="hist-detail">@ ${d.price} · ${d.comment || "—"}</div>
+      </div>
+      <div class="hist-profit">
+        <div class="hist-val ${pos?"pos":neu?"neu":"neg"}">${pos?"+":""}$${d.profit.toFixed(2)}</div>
+        <div class="hist-time">${d.time_str}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ── EJECUTAR ENTRADA ──────────────────────────────────────────
+function setDir(d) {
+  dir = d;
+  document.getElementById("btn-buy").className  = "dir-btn buy"  + (d === "compra" ? " active" : "");
+  document.getElementById("btn-sell").className = "dir-btn sell" + (d === "venta"  ? " active" : "");
+}
+
+function stepLote(delta) {
+  const el = document.getElementById("f-lote");
+  let v = parseFloat(el.value) + delta * 0.01;
+  el.value = Math.max(0.01, Math.round(v * 100) / 100).toFixed(2);
+}
+function stepSL(delta) {
+  const el = document.getElementById("f-sl");
+  el.value = Math.max(0, parseFloat(el.value) + delta).toFixed(2);
+}
+function stepTP(delta) {
+  const el = document.getElementById("f-tp");
+  el.value = Math.max(0, parseFloat(el.value) + delta).toFixed(2);
+}
+
+async function ejecutar() {
+  const btn = document.getElementById("btn-execute");
+  btn.classList.add("loading");
+  btn.textContent = "Enviando orden...";
+  const r = await api("/api/ejecutar", "POST", {
+    symbol:    document.getElementById("f-symbol").value,
+    direction: dir,
+    volume:    parseFloat(document.getElementById("f-lote").value),
+    sl:        parseFloat(document.getElementById("f-sl").value),
+    tp:        parseFloat(document.getElementById("f-tp").value),
+    comment:   document.getElementById("f-comment").value || "Manual UI",
+  });
+  btn.classList.remove("loading");
+  btn.innerHTML = "<span>✈</span> EJECUTAR ENTRADA";
+  if (r && r.ok) {
+    toast(`✅ Orden abierta @ ${r.price} · ticket #${r.ticket}`, "ok");
+    cargarPosiciones();
+  } else {
+    toast("❌ " + (r ? r.error : "Sin conexión al servidor"), "err");
+  }
+}
+
+// ── BOT TOGGLE ────────────────────────────────────────────────
+async function toggleBot() {
+  const nuevo = !botActivo;
+  const r = await api("/api/pausa", "POST", { activo: nuevo });
+  if (r && r.ok) {
+    botActivo = nuevo;
+    actualizarToggle();
+    toast(nuevo ? "▶ Bot reanudado" : "⏸ Bot pausado", "ok");
+  }
+}
+
+// ── AUTO EJECUTAR TOGGLE ──────────────────────────────────────
+async function toggleAuto() {
+  const el = document.getElementById("set-auto");
+  const on = el.classList.contains("on");
+  const nuevo = !on;
+  el.className = "toggle" + (nuevo ? " on" : "");
+  toast((nuevo ? "Ejecución automática activada" : "Ejecución manual activada"), "ok");
+  await api("/api/config", "POST", { auto_ejecutar: nuevo });
+}
+
+async function toggleShorts() {
+  const el = document.getElementById("set-shorts");
+  const on = el.classList.contains("on");
+  const nuevo = !on;
+  el.className = "toggle" + (nuevo ? " on" : "");
+  toast((nuevo ? "LONG + SHORT" : "Solo LONG"), "ok");
+  await api("/api/config", "POST", { enable_shorts: nuevo });
+}
+
+// ── GUARDAR AJUSTES (Score / Riesgo) ─────────────────────────
+async function guardarAjustes() {
+  const score  = parseInt(document.getElementById("set-score").value, 10);
+  const riesgo = parseFloat(document.getElementById("set-riesgo").value);
+  if (isNaN(score) || isNaN(riesgo)) { toast("Valores inválidos", "err"); return; }
+  const r = await api("/api/config", "POST", { score_minimo: score, riesgo_usd: riesgo });
+  if (r && r.ok) toast("✅ Configuración guardada", "ok");
+  else toast("❌ Error guardando config", "err");
+}
+
+// ── CAMBIAR TÚNEL ─────────────────────────────────────────────
+async function cambiarTunel() {
+  const actual = localStorage.getItem("bot_tunnel_url") || "";
+  const url = await _mostrarModalInput(
+    "URL del túnel",
+    "https://xxx.trycloudflare.com",
+    actual
+  );
+  if (url && url.trim().startsWith("http")) {
+    const clean = url.trim().replace(/\/$/, "");
+    localStorage.setItem("bot_tunnel_url", clean);
+    TUNNEL_URL = clean;
+    toast("Túnel guardado — reconectando...", "ok");
+    setTimeout(() => location.reload(), 1200);
+  }
+}
+
+// ── AJUSTES ───────────────────────────────────────────────────
+async function cargarAjustes() {
+  const el = document.getElementById("api-url-label");
+  if (el) {
+    const t = localStorage.getItem("bot_tunnel_url");
+    el.textContent = t || (window.location.protocol === "http:" ? API : "Sin túnel configurado");
+  }
+  const senales = await api("/api/senales") || [];
+  const cerradas = senales.filter(s => s.R !== null);
+  const neto  = cerradas.reduce((a, s) => a + s.R, 0);
+  const wins  = cerradas.filter(s => s.R > 0);
+  const wr    = cerradas.length ? (100 * wins.length / cerradas.length).toFixed(1) : "—";
+  const c = document.getElementById("resumen-total");
+  if (!cerradas.length) { c.innerHTML = '<div class="no-data">Sin señales cerradas</div>'; return; }
+  c.innerHTML = `
+    <div class="bot-stats">
+      <div class="bot-stat"><div class="bot-stat-val blue">${senales.length}</div><div class="bot-stat-lbl">Total</div></div>
+      <div class="bot-stat"><div class="bot-stat-val green">${wins.length}</div><div class="bot-stat-lbl">Ganadoras</div></div>
+      <div class="bot-stat"><div class="bot-stat-val red">${cerradas.filter(s=>s.R<0).length}</div><div class="bot-stat-lbl">Perdedoras</div></div>
+      <div class="bot-stat"><div class="bot-stat-val ${neto>=0?"green":"red"}">${neto>=0?"+":""}${neto.toFixed(1)}R</div><div class="bot-stat-lbl">Neto</div></div>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)">Win Rate: <strong style="color:var(--gold)">${wr}%</strong></div>`;
+  document.getElementById("version-info").textContent =
+    `Bot MT5 v3.0 · ${senales.length} señales registradas`;
+}
+
+// ── AUTO REFRESH ──────────────────────────────────────────────
+async function tick() {
+  await Promise.all([cargarEstado(), cargarPosiciones()]);
+  if (tabActual === "historial")  cargarHistorial();
+  if (tabActual === "ajustes")    cargarAjustes();
+}
+
+tick();
+setInterval(tick, 5000);
+
+// PWA — registrar service worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

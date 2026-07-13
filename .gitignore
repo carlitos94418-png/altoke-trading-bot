@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+estado.json
+senales_historial.json
+estado_bot_ui.json
+tunnel_url.txt
+*.log
