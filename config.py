@@ -102,7 +102,9 @@ CANAL_AVISO = "whatsapp"   # solo WhatsApp (Green API)
 #  GREEN API (WhatsApp) - gratis, confiable
 # ============================================================
 GREENAPI_INSTANCE = "7107643536"
-GREENAPI_TOKEN    = "afbe64b10d94487eb72f4379e14c1118fece7a57fb504f888a"
+# La clave secreta se lee de una VARIABLE DE ENTORNO (no va en el codigo/repo).
+# En el VPS: agregar GREENAPI_TOKEN=... en Entorno. En la laptop se puede setear igual.
+GREENAPI_TOKEN    = os.environ.get("GREENAPI_TOKEN", "")
 WHATSAPP_NUMERO   = "51932991958"   # numero destino donde llegan las senales
 
 # ============================================================
@@ -115,7 +117,7 @@ WHATSAPP_NUMERO   = "51932991958"   # numero destino donde llegan las senales
 #   3) Corre en la terminal:  python main.py --chatid
 #      Te muestra tu chat_id -> pegalo abajo (o el bot lo detecta solo).
 # ============================================================
-TELEGRAM_TOKEN = "8800673003:AAFFH8YVk5U6BxipYa9dq2A-JL69m6oq-8Y"
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")   # secreto -> variable de entorno
 TELEGRAM_CHAT_ID = "8097659430"
 
 # ============================================================
